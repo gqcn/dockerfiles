@@ -23,7 +23,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
         file tree rsync \
         git git-lfs gh \
         less \
-        openssh-client \
+        openssh-client openssh-server libnss-wrapper \
         sed ripgrep \
         jq yq \
         zip unzip \
@@ -37,7 +37,9 @@ RUN export DEBIAN_FRONTEND=noninteractive \
     && apt-get install -y nodejs \
     && npm cache clean --force \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd \
+    && rm -f /etc/ssh/ssh_host_*
 
 # crictl v1.37.0 is the current cri-tools release. Official binaries cover amd64 and arm64.
 RUN curl -fsSL -o /tmp/crictl.tar.gz "https://github.com/kubernetes-sigs/cri-tools/releases/download/${CRICTL_VERSION}/crictl-${CRICTL_VERSION}-linux-${TARGETARCH}.tar.gz" \

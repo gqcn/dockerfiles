@@ -37,7 +37,7 @@ RUN export DEBIAN_FRONTEND=noninteractive \
         fd-find bat fzf gnupg \
         python3 python3-pip python3-venv python3-dev python3-setuptools python3-wheel \
         gcc g++ make libc6-dev libcrypt-dev cmake ninja-build pkg-config \
-        openssh-server \
+        openssh-server libnss-wrapper \
         rdma-core libibverbs1 ibverbs-providers librdmacm1 \
         infiniband-diags perftest numactl libnuma1 libaio1t64 pciutils pdsh \
     && install -d -m 0755 /etc/apt/keyrings \
