@@ -8,8 +8,12 @@ ARG BUILDARCH
 ARG TARGETARCH
 
 # INSTALLATION
+# Ubuntu 26.04 defaults to uutils coreutils. Its env binary rejects
+# "#!/usr/bin/env node" when buildx emulates arm64: QEMU makes /proc/self/exe
+# the script path, so npm exits with "Requested utility env does not match".
 RUN export DEBIAN_FRONTEND=noninteractive \
     && apt-get update \
+    && apt-get install -y --allow-remove-essential coreutils-from-gnu coreutils-from-uutils- \
     && apt-get install -y --no-install-recommends \
         ca-certificates sudo \
         procps psmisc iproute2 iputils-ping dnsutils netcat-openbsd \
