@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build-base:
@@ -32,14 +33,25 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push loads/aicoding:base-26.04
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push aicoding:base-26.04
         uses: docker/build-push-action@v7
         with:
           context: aicoding/base
           file: aicoding/base/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: loads/aicoding:base-26.04
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            loads/aicoding:base-26.04
+            ghcr.io/gqcn/aicoding:base-26.04
 
   build-tools:
     runs-on: ubuntu-latest
@@ -48,11 +60,11 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - name: loads/codex
+          - name: codex
             tag: latest
             dockerfile: aicoding/codex/Dockerfile
             context: aicoding/codex
-          - name: loads/claude
+          - name: claude
             tag: latest
             dockerfile: aicoding/claude/Dockerfile
             context: aicoding/claude
@@ -70,6 +82,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build and push ${{ matrix.image.name }}:${{ matrix.image.tag }}
         uses: docker/build-push-action@v7
         with:
@@ -78,4 +97,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           pull: true
           push: true
-          tags: ${{ matrix.image.name }}:${{ matrix.image.tag }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            loads/${{ matrix.image.name }}:${{ matrix.image.tag }}
+            ghcr.io/gqcn/${{ matrix.image.name }}:${{ matrix.image.tag }}

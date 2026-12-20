@@ -11,13 +11,14 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_NAME: loads/ubuntu
+  IMAGE_NAME: ubuntu
   IMAGE_TAG: 24.04-npm
   DOCKERFILE: ubuntu/24.04-npm/Dockerfile
   CONTEXT: ubuntu/24.04-npm
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build-and-push:
@@ -36,6 +37,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build and push image
         uses: docker/build-push-action@v7
         with:
@@ -43,4 +51,8 @@ jobs:
           file: ${{ env.DOCKERFILE }}
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          tags: |
+            loads/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+            ghcr.io/gqcn/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
